@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Президент сайлауы 2025</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #e6f0ff;
+      color: #003366;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      color: #003366;
+    }
+    .candidate {
+      background-color: #ffffff;
+      border: 2px solid #003366;
+      border-radius: 10px;
+      padding: 15px;
+      margin: 15px;
+      display: inline-block;
+      width: 250px;
+    }
+    button {
+      background-color: #003366;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:disabled {
+      background-color: #999;
+    }
+    .bar-container {
+      background-color: #ddd;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+    .bar {
+      height: 20px;
+      background-color: #003366;
+      width: 0%;
+      border-radius: 5px;
+      text-align: right;
+      color: white;
+      padding-right: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Президент сайлауы 2025</h1>
+
+  <div class="candidate">
+    <h2>Абильдаева Ұлпан</h2>
+    <button onclick="vote('Абильдаева Ұлпан')" id="btn1">Дауыс беру</button>
+    <div class="bar-container">
+      <div class="bar" id="bar1">0%</div>
+    </div>
+  </div>
+
+  <div class="candidate">
+    <h2>Бокаев Нұрболат</h2>
+    <button onclick="vote('Бокаев Нұрболат')" id="btn2">Дауыс беру</button>
+    <div class="bar-container">
+      <div class="bar" id="bar2">0%</div>
+    </div>
+  </div>
+
+  <script>
+    // ✅ Мұнда өзіңнің Apps Script веб-қосымша URL-ін қой
+    const API_URL = "https://script.google.com/macros/s/AKfycbw-1grt28Vo4s0KdEmNUEHu5Yxrdews-DlYy6TXaRSoT5Mn8m0wOtkuSdNec-D6dhJl/exec";
+
+    // Дауыс беру функциясы
+    async function vote(candidate) {
+      // Бір рет дауыс беруді localStorage арқылы сақтау
+      if (localStorage.getItem('voted')) {
+        alert("Сіз бір рет дауыс бердіңіз!");
+        return;
+      }
+
+      await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ name: candidate }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      localStorage.setItem('voted', 'true');
+      alert("Рахмет! Сіздің дауысыңыз қабылданды");
+      loadResults();
+    }
+
+    // Нәтижелерді жүктеу
+    async function loadResults() {
+      const response = await fetch(API_URL);
+      const data = await response.json();
+
+      const totalVotes = data.reduce((sum, c) => sum + c.votes, 0);
+      data.forEach((c, index) => {
+        const percent = totalVotes ? Math.round((c.votes / totalVotes) * 100) : 0;
+        document.getElementById('bar' + (index+1)).style.width = percent + '%';
+        document.getElementById('bar' + (index+1)).innerText = percent + '%';
+      });
+    }
+
+    // Бет жүктелгенде нәтижелерді көрсету
+    window.onload = loadResults;
+  </script>
+</body>
+</html>
